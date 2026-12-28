@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Arcanes mécaniques</title>
+<meta name="claude:search" content="Jeu de combat magique à la première personne en 3D, dans le navigateur. On choisit Dydy, MK, Lulu ou Vatsanohh, puis on affronte quinze vagues de machines et trois gardiens géants dans un colisée flottant, avec des arcanes à combiner. Mode duel contre un bot ou le personnage d'un ami grâce à un code.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0a14">
+<!--SITE-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:ital,wght@1,600;1,700;1,800&display=swap">
+<style>
+/*CSS*/
+</style>
+</head>
+<body>
+<div id="game">
+ <div id="tint"></div>
+ <div id="hud" hidden>
+  <div id="cross"><i></i><i></i><i></i><i></i><b></b></div><div id="mark"></div><div id="dirs"></div><div id="arrows"></div><div id="nums"></div><div id="tags"></div><div id="board"></div>
+  <div id="boss" hidden><b></b><div class="bar"><u></u><i></i></div></div>
+  <div id="wave"><b></b><span></span></div>
+  <div id="score"><b>0</b><div id="rank"><em></em><span><i></i></span></div></div>
+  <div id="banner"><b></b><span></span></div><div id="pops"></div><div id="die"></div>
+  <div id="me"><div id="state"></div><div class="bar"><u></u><i></i></div><b id="hpn"></b><div id="dash"></div></div>
+  <div id="abil"></div><div id="ammo"><b></b><span></span></div>
+  <div id="arcs"></div><button id="quit" aria-label="Pause">II</button>
+ </div>
+ <div id="touch"><div id="stick"><i></i></div><button data-t="fire" aria-label="Tirer"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6a14 14 0 1 0 .1 0M20 2v9M20 29v9M2 20h9M29 20h9"/></svg></button><button data-t="alt" aria-label="Seconde attaque"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5l13 5v9c0 8-5 13-13 16C12 32 7 27 7 19v-9zM20 12v14M13 19h14"/></svg></button><button data-t="up" aria-label="Sauter"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 33V9M9 19L20 8l11 11"/></svg></button><button data-t="dash" aria-label="Dash"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 9l11 11L7 31M20 9l11 11-11 11"/></svg></button><button data-t="swap" aria-label="Changer d'arme"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 14h24l-6-6M33 26H9l6 6"/></svg></button><button data-t="reload" aria-label="Recharger"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M32 20a12 12 0 1 1-4-9M28 4v8h-8"/></svg></button></div>
+</div>
+<section id="load"><h1>Arcanes<br>mécaniques</h1><div class="bar"><i></i></div><p id="loadt">On allume les forges…</p></section>
+<main id="menu" hidden>
+ <header><h1>Arcanes<br>mécaniques</h1></header>
+ <div id="who"></div>
+ <div id="sheet"><h2></h2><p class="t"></p><p class="b"></p><ul></ul></div>
+ <div id="play">
+  <div class="row"><button id="go" class="big">Aventure</button><button id="goduel">Duel</button></div>
+  <div class="row"><button id="gonet" class="big net">Jouer en ligne</button></div>
+  <div class="row" id="diffs" role="group" aria-label="Difficulté"></div>
+  <p id="bests"></p>
+  <div class="row"><button id="openset">Réglages</button><button id="openhelp">Commandes</button><button id="openbook">Grimoire</button></div>
+ </div>
+</main>
+<dialog id="duel"><h2>Duel</h2><p>Un contre un. Le rival utilise les vrais pouvoirs de son combattant.</p><div id="bots" class="cards"></div>
+ <h3>Le combattant d'un ami</h3><div class="row"><input id="code" placeholder="Colle son code ici" autocomplete="off" aria-label="Code de l'ami"><button id="gocode">Défier</button></div>
+ <h3>Le tien, à envoyer</h3><div class="row"><input id="name" maxlength="14" placeholder="Ton nom" aria-label="Ton nom" autocomplete="off"><input id="mine" readonly aria-label="Ton code"><button id="copy">Copier</button></div><p id="msg" role="status"></p><button data-x>Fermer</button></dialog>
+<dialog id="net"><h2>Jouer en ligne</h2>
+ <div id="nin"><p>Jusqu'à quatre joueurs, sur ordinateur ou téléphone.</p><label>Ton nom <input id="nname" maxlength="14" autocomplete="off" placeholder="Ton nom"></label>
+  <div class="row two"><button id="nnew" class="big">Créer un salon</button></div><h3>Rejoindre un ami</h3><div class="row"><input id="njcode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code" aria-label="Code du salon"><button id="njoin" class="big">Rejoindre</button></div></div>
+ <div id="nroom" hidden><div id="ninv"><canvas id="nqr" aria-label="Code à scanner pour rejoindre"></canvas><div><span class="t">Code du salon</span><b id="ncode"></b><button id="nshare">Partager le lien</button></div></div>
+  <div id="nlist" class="cards"></div><div class="row" id="nwho" role="group" aria-label="Ton combattant"></div><div class="row" id="nmode" role="group" aria-label="Mode de jeu"></div><p id="ndesc"></p><div class="row" id="ndiff" role="group" aria-label="Difficulté"></div><button id="ngo" class="big">Lancer la partie</button></div>
+ <p id="nmsg" role="status"></p><button id="nquit">Quitter</button></dialog>
+<dialog id="set"><h2>Réglages</h2><label>Volume <input type="range" id="vol" min="0" max="1" step=".05"></label><label>Sensibilité <input type="range" id="sens" min=".3" max="2.5" step=".05"></label><label>Secousses de caméra <input type="range" id="shk" min="0" max="1.4" step=".1"></label>
+ <label class="tact">Aide à la visée <input type="checkbox" id="aide"></label><label class="tact">Tir automatique <input type="checkbox" id="auto"></label>
+ <label>Qualité <select id="qual"><option value="auto">Automatique</option><option value="haute">Haute</option><option value="moyenne">Moyenne</option><option value="basse">Basse</option></select></label><p class="t">La qualité s'applique au prochain chargement de la page.</p><button data-x>Fermer</button></dialog>
+<dialog id="help"><h2>Commandes</h2><table id="keys"></table><p>Esquive au dernier moment avec le dash : le temps ralentit et tes pouvoirs reviennent plus vite. Les machines touchées à la tête prennent un critique.</p><button data-x>Fermer</button></dialog>
+<dialog id="book"><h2>Grimoire de Dydy</h2><p id="btitle"></p><div id="bmon" class="cards"></div><button data-x>Fermer</button></dialog>
+<dialog id="pausem"><h2>Pause</h2><div id="pcards"></div><div class="col"><button id="resume" class="big">Reprendre</button><button id="pset">Réglages</button><button id="phelp">Commandes</button><button id="leave">Quitter la partie</button></div></dialog>
+<section id="pick" hidden><h2>Choisis un arcane</h2><div id="pcs"></div><div class="row"><button id="reroll"></button><span id="pinfo"></span></div></section>
+<section id="end" hidden><div><h2 id="endt"></h2><p id="endp"></p><dl id="ends"></dl><div id="ecards"></div><div class="row"><button id="again" class="big">Rejouer</button><button id="more" class="big" hidden>Continuer sans fin</button><button id="back">Menu</button></div></div></section>
+<!--JS-->
+</body>
+</html>

@@ -1,0 +1,44 @@
+# Arcanes mécaniques
+
+Un jeu de combat magique en 3D dans le navigateur, seul ou jusqu'à quatre, sur ordinateur et téléphone.
+
+**Jouer : https://picascience.github.io/Dydy/**
+
+Choisis Dydy, MK, Lulu ou Vatsanohh, puis affronte quinze vagues de machines et trois gardiens géants.
+
+## Jouer à plusieurs
+
+1. Un joueur touche « Jouer en ligne », puis « Créer un salon ».
+2. Il envoie le lien, le code de cinq lettres, ou fait scanner le code QR.
+3. Il choisit le mode et lance la partie.
+
+- **Aventure en équipe** : les quinze vagues ensemble. Reste près d'un ami à terre pour le relever.
+- **Mêlée** : tous contre tous, dix éliminations pour gagner, une arcane à chaque retour en jeu.
+
+Les joueurs se connectent directement entre eux (WebRTC). Le service public PeerJS sert seulement à les mettre en relation. La partie s'arrête si l'hôte s'en va.
+
+## Commandes
+
+| Ordinateur | Téléphone | Action |
+|---|---|---|
+| ZQSD | Pouce gauche | Bouger |
+| Souris | Pouce droit | Viser |
+| Clic gauche | Viseur, ou tir automatique | Attaquer |
+| Clic droit | Bouclier | Seconde attaque |
+| A, E, F | Boutons colorés | Pouvoirs |
+| Maj | Chevrons | Dash |
+| Espace | Flèche | Sauter |
+
+## Fabriquer le jeu
+
+Il faut Node.js et, pour les essais, Microsoft Edge sous Windows.
+
+```
+node outils/build.mjs                                               assemble le jeu et le site (docs/)
+node outils/photo.mjs "Arcanes mecaniques.html" outils/sculptures.js   calcule les sculptures du site, puis relancer build.mjs
+node outils/duo.mjs mon-essai.js 2                                  ouvre deux joueurs pour un essai en ligne
+```
+
+`Arcanes mecaniques.html` est le jeu complet en un seul fichier. Le site est sur la branche `gh-pages`.
+
+Bibliothèques incluses dans `lib/` : Three.js et PeerJS, toutes deux sous licence MIT.

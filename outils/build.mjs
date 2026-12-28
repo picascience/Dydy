@@ -1,0 +1,11 @@
+// Assemble le jeu en un seul fichier : node outils/build.mjs
+import fs from 'node:fs';const D=new URL('..',import.meta.url),r=f=>fs.readFileSync(new URL(f,D),'utf8');
+const orig=r('original.html'),i0=orig.indexOf('const ICONS={')+12,i1=orig.indexOf('};',i0)+1;
+let jeu=['40-monde','50-son','55-effets','60-jeu','70-ennemis','80-jeu','85-reseau','86-tactile'].map(f=>r('src/'+f+'.js')).join('\n')+'\nboot();\n';
+const SC=['mobile','basse'].filter(q=>fs.existsSync(new URL('docs/sculptures-'+q+'.bin',D)));jeu='const SCULPT='+JSON.stringify(SC)+';\n'+jeu;
+const put=(s,k,v)=>{if(s.split(k).length!==2)throw new Error('repère '+k);return s.split(k).join(v)};
+jeu=put(put(put(jeu,'/*ICONS*/',orig.slice(i0,i1)),'/*ENC*/','o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o))))'),'/*DEC*/','s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.trim()),c=>c.charCodeAt(0))))');
+const forme=['10-rendu','20-sculpture','30-heros','31-machines'].map(f=>r('src/'+f+'.js')).join('\n'),safe=s=>s.replace(/<\/script/gi,'<\\/script');
+const js=`<script id="s-three">${safe(r('lib/three.min.js'))}</script>\n<script>${safe(r('lib/peerjs.min.js')).replace(/\n\/\/# source.*/,'')}</script>\n<script id="s-form">\n${safe(forme)}\n</script>\n<script>\nconst $=id=>document.getElementById(id);\n${safe(jeu)}\n</script>`;
+const h=put(put(r('src/05-page.html'),'/*CSS*/',r('src/06-style.css')),'<!--JS-->',js);fs.writeFileSync(new URL('Arcanes mecaniques.html',D),h.replace('<!--SITE-->\n',''));
+fs.mkdirSync(new URL('docs/',D),{recursive:true});fs.writeFileSync(new URL('docs/index.html',D),h.replace('<!--SITE-->','<meta name="description" content="Jeu de combat magique en 3D, seul ou à quatre, sur ordinateur et téléphone.">\n<meta property="og:title" content="Arcanes mécaniques">\n<meta property="og:image" content="https://picascience.github.io/Dydy/apercu.jpg">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="icone-192.png">\n<link rel="apple-touch-icon" href="icone-192.png">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">'));console.log(Math.round(h.length/1024)+' Ko');

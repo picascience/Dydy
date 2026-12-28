@@ -1,0 +1,3 @@
+// node outils/planche.mjs sortie.jpg a.jpg b.jpg … : planche-contact 2 colonnes
+import fs from 'node:fs';import {execFileSync} from 'node:child_process';import os from 'node:os';import path from 'node:path';const [out,...f]=process.argv.slice(2);const h=path.join(os.tmpdir(),'pl'+process.pid+'.html'),s=h+'.js';
+fs.writeFileSync(h,'<!doctype html><body style="margin:0;display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#000">'+f.map(x=>`<img style="width:100%;display:block" src="file:///${x}">`).join(''));fs.writeFileSync(s,`await taille(1600,${Math.ceil(f.length/2)*453});await attendre(500);await photo(${JSON.stringify(out)})`);execFileSync('node',[new URL('photo.mjs',import.meta.url).pathname.slice(1).replace(/%20/g,' '),h,s]);

@@ -1,0 +1,2 @@
+import fs from 'node:fs';import {execSync} from 'node:child_process';import os from 'node:os';import path from 'node:path';
+const h=fs.readFileSync(new URL('../Arcanes mecaniques.html',import.meta.url),'utf8');[...h.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].slice(1).forEach((m,i)=>{const f=path.join(os.tmpdir(),'v'+i+'.js');fs.writeFileSync(f,m[1]);try{execSync('node --check "'+f+'"',{stdio:'pipe'})}catch(e){const s=e.stderr.toString().split('\n'),c=s[2].indexOf('^');console.log(s[0].slice(-12),s[1].slice(Math.max(0,c-160),c+60),'\n',s[4])}});
