@@ -6,6 +6,12 @@ Un jeu de combat magique en 3D dans le navigateur, seul ou jusqu'à quatre, sur 
 
 Choisis Dydy, MK, Lulu ou Vatsanohh, puis affronte quinze vagues de machines et trois gardiens géants.
 
+- **Reprise** : ton aventure en solo est gardée au début de chaque vague. Le bouton « Reprendre » la relance.
+- **Vagues spéciales** : dès la vague 3, une règle change parfois (nuée, garde d'élite, gravité légère, engrenages pressés, orage, aubaine). La réussir donne une relance d'arcane.
+- **Trophées** : treize défis à réussir.
+
+Aucun personnage ni aucune machine n'a de visage : c'est une règle du jeu.
+
 ## Jouer à plusieurs
 
 1. Un joueur touche « Jouer en ligne », puis « Créer un salon ».

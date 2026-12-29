@@ -33,11 +33,12 @@
  <div id="who"></div>
  <div id="sheet"><h2></h2><p class="t"></p><p class="b"></p><ul></ul></div>
  <div id="play">
+  <div class="row" hidden><button id="cont" class="big"></button></div>
   <div class="row"><button id="go" class="big">Aventure</button><button id="goduel">Duel</button></div>
   <div class="row"><button id="gonet" class="big net">Jouer en ligne</button></div>
   <div class="row" id="diffs" role="group" aria-label="Difficulté"></div>
   <p id="bests"></p>
-  <div class="row"><button id="openset">Réglages</button><button id="openhelp">Commandes</button><button id="openbook">Grimoire</button></div>
+  <div class="row"><button id="openset">Réglages</button><button id="openhelp">Commandes</button><button id="opendefis">Trophées</button><button id="openbook">Grimoire</button></div>
  </div>
 </main>
 <dialog id="duel"><h2>Duel</h2><p>Un contre un. Le rival utilise les vrais pouvoirs de son combattant.</p><div id="bots" class="cards"></div>
@@ -54,7 +55,9 @@
  <label>Qualité <select id="qual"><option value="auto">Automatique</option><option value="haute">Haute</option><option value="moyenne">Moyenne</option><option value="basse">Basse</option></select></label><p class="t">La qualité s'applique au prochain chargement de la page.</p><button data-x>Fermer</button></dialog>
 <dialog id="help"><h2>Commandes</h2><table id="keys"></table><p>Esquive au dernier moment avec le dash : le temps ralentit et tes pouvoirs reviennent plus vite. Les machines touchées à la tête prennent un critique.</p><button data-x>Fermer</button></dialog>
 <dialog id="book"><h2>Grimoire de Dydy</h2><p id="btitle"></p><div id="bmon" class="cards"></div><button data-x>Fermer</button></dialog>
+<dialog id="defis"><h2>Trophées</h2><p id="dtitle"></p><div id="dlist" class="cards"></div><button data-x>Fermer</button></dialog>
 <dialog id="pausem"><h2>Pause</h2><div id="pcards"></div><div class="col"><button id="resume" class="big">Reprendre</button><button id="pset">Réglages</button><button id="phelp">Commandes</button><button id="leave">Quitter la partie</button></div></dialog>
+<div id="toast" role="status"><b></b><span></span></div>
 <section id="pick" hidden><h2>Choisis un arcane</h2><div id="pcs"></div><div class="row"><button id="reroll"></button><span id="pinfo"></span></div></section>
 <section id="end" hidden><div><h2 id="endt"></h2><p id="endp"></p><dl id="ends"></dl><div id="ecards"></div><div class="row"><button id="again" class="big">Rejouer</button><button id="more" class="big" hidden>Continuer sans fin</button><button id="back">Menu</button></div></div></section>
 <!--JS-->

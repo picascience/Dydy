@@ -6,7 +6,7 @@ function assist(dt){autoF=false;if(!mob()||!P||P.dead||paused)return;const e=eye
  if(!best)return;if(OPT.aide){const on=firing||drag||OPT.auto?1:0,k=ease((best.a<best.w?3.2:5.5)*(mel?1.5:1),dt)*on;P.yaw+=best.ay*k;P.pitch=clamp(P.pitch+best.ap*k*.8,-1.45,1.45)}
  if(OPT.auto&&!P.guarding&&best.a<best.w*(mel?3:1.25)+(mel?.25:.015)&&!(P.char==="mk"&&P.alt))autoF=true}
 function wide(){if(!mob())return;try{const d=document.documentElement,p=!document.fullscreenElement&&d.requestFullscreen&&d.requestFullscreen({navigationUI:"hide"});if(p)p.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock("landscape").catch(()=>{})).catch(()=>{})}catch(e){}}
-$("go").addEventListener("click",wide);$("nnew").addEventListener("click",wide);$("njoin").addEventListener("click",wide);
+$("go").addEventListener("click",wide);$("cont").addEventListener("click",wide);$("nnew").addEventListener("click",wide);$("njoin").addEventListener("click",wide);
 for(const[id,k]of[["aide","aide"],["auto","auto"]])$(id).onchange=e=>{OPT[k]=e.target.checked;store.set("opt",OPT)};
 {const f=hurtP;hurtP=(d,o)=>{const r=f(d,o);if(r>0&&mob()&&navigator.vibrate)try{navigator.vibrate(Math.min(60,15+r))}catch(e){}return r}}
 for(const e of["gesturestart","dblclick"])document.addEventListener(e,q=>q.preventDefault());
