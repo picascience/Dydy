@@ -35,6 +35,16 @@ Les joueurs se connectent directement entre eux (WebRTC). Le service public Peer
 | Maj | Chevrons | Dash |
 | Espace | Flèche | Sauter |
 
+## Rendu
+
+- **Matières PBR** : reflets calculés depuis l'arène elle-même, grain fin de près, rugosité stabilisée.
+- **Ombres** : deux cascades (fine près du joueur, large pour l'arène), pénombre variable en qualité haute.
+- **Occlusion ambiante** : GTAO avec rebonds colorés (toutes les qualités sauf basse).
+- **Brouillard** : exponentiel selon la hauteur, intégré le long du regard.
+- **Tone mapping** : ACES avec exposition automatique.
+
+Les réglages par qualité sont dans `PRE`, dans `src/80-jeu.js`.
+
 ## Fabriquer le jeu
 
 Il faut Node.js et, pour les essais, Microsoft Edge sous Windows.

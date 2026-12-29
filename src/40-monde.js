@@ -1,10 +1,10 @@
 /* ============ L'ARÈNE : colisée flottant, mer de nuages, trois mondes ============ */
 const ARENA=43,PLAT=[],PADS=[],pillars=[],amb=[];
 const BIOMES=[
- {n:"Le Crépuscule",sun:[-.62,.30,-.72],sunC:0xffb070,sunI:3.0,hemi:[0x8a86d8,0x4a3530,.42],top:0x141a4a,mid:0x5a3f8e,hor:0xf08a5e,cloud:0xffb08a,cloudD:0x3a2f66,fog:0x6a5590,fogB:0xf08a58,dens:.0036,heat:0,frost:0,rune:[1.5,.85,.22],stars:.8,aur:0,expo:1,gain:[1.02,.99,1.0],lift:[.004,.0,.012]},
- {n:"La Forge",sun:[.55,.26,-.79],sunC:0xffc090,sunI:3.0,hemi:[0x8a80c8,0x6a3a30,.8],top:0x0a0712,mid:0x2c1220,hor:0xc04a28,cloud:0x9a4a3a,cloudD:0x1c1020,fog:0x33203a,fogB:0xa84a30,dens:.0038,heat:1,frost:0,rune:[2.0,.55,.12],stars:.1,aur:0,expo:1.1,gain:[1.03,.98,.97],lift:[.012,.002,.0]},
- {n:"Le Givre",sun:[.7,.34,.62],sunC:0xd8e8ff,sunI:2.3,hemi:[0x9ac4ff,0x50688a,.5],top:0x07142e,mid:0x1c4a78,hor:0x9ad4f0,cloud:0xd4ecff,cloudD:0x2c4a70,fog:0x6f9cc0,fogB:0xd8f0ff,dens:.0048,heat:0,frost:1,rune:[.25,1.2,1.7],stars:1,aur:1,expo:.86,gain:[.94,1.0,1.07],lift:[.0,.004,.014]}];
-let R,scene,cam,post,sun,hemi,flashL,skyM,skyMat,envs=[],biome={},biomeK=0,biomeFrom=null,biomeT=1,curBiome=0,torches=[],astro,grassU={value:1},QUAL={};
+ {n:"Le Crépuscule",sun:[-.62,.30,-.72],sunC:0xffb070,sunI:3.0,hemi:[0x8a86d8,0x4a3530,.42],top:0x141a4a,mid:0x5a3f8e,hor:0xf08a5e,cloud:0xffb08a,cloudD:0x3a2f66,fog:0x6a5590,fogB:0xf08a58,dens:.0036,key:.12,heat:0,frost:0,rune:[1.5,.85,.22],stars:.8,aur:0,expo:1,gain:[1.02,.99,1.0],lift:[.004,.0,.012]},
+ {n:"La Forge",sun:[.55,.26,-.79],sunC:0xffc090,sunI:3.0,hemi:[0x8a80c8,0x6a3a30,.8],top:0x0a0712,mid:0x2c1220,hor:0xc04a28,cloud:0x9a4a3a,cloudD:0x1c1020,fog:0x33203a,fogB:0xa84a30,dens:.0038,key:.12,heat:1,frost:0,rune:[2.0,.55,.12],stars:.1,aur:0,expo:1.1,gain:[1.03,.98,.97],lift:[.012,.002,.0]},
+ {n:"Le Givre",sun:[.7,.34,.62],sunC:0xd8e8ff,sunI:2.3,hemi:[0x9ac4ff,0x50688a,.5],top:0x07142e,mid:0x1c4a78,hor:0x9ad4f0,cloud:0xd4ecff,cloudD:0x2c4a70,fog:0x6f9cc0,fogB:0xd8f0ff,dens:.0048,key:.12,heat:0,frost:1,rune:[.25,1.2,1.7],stars:1,aur:1,expo:.86,gain:[.94,1.0,1.07],lift:[.0,.004,.014]}];
+let R,scene,cam,post,sun,sunF,hemi,flashL,skyM,skyMat,envs=[],biome={},biomeK=0,biomeFrom=null,biomeT=1,curBiome=0,torches=[],astro,grassU={value:1},QUAL={};
 const skyFrag=NOISE+`uniform vec3 top,mid,hor,cloud,cloudD,sunC,sunD;uniform float stars,aur,t,low;varying vec3 d;
  void main(){vec3 r=normalize(d);float h=r.y,sd=max(dot(r,sunD),0.);vec3 c=mix(hor,mid,smoothstep(-.02,.24,h));c=mix(c,top,smoothstep(.18,.75,h));
   c+=sunC*(pow(sd,6.)*.22+pow(sd,48.)*.6);
@@ -25,8 +25,8 @@ const bLin=b=>({...b,sun:V(...b.sun).normalize(),sunC:lin(b.sunC),h0:lin(b.hemi[
 const BL=BIOMES.map(bLin);
 function mixB(a,b,t){const o={};for(const k in a){const x=a[k],y=b[k];o[k]=typeof x==="number"?mix(x,y,t):x&&x.isVector3?x.clone().lerp(y,t):x&&x.isColor?x.clone().lerp(y,t):y}o.sun.normalize();return o}
 function applyBiome(b){biome=b;setSky(skyMat,b);sun.color.copy(b.sunC);sun.intensity=b.sunI;hemi.color.copy(b.h0);hemi.groundColor.copy(b.h1);hemi.intensity=b.hi;scene.fog.color.copy(b.fog);Object.assign(GU.sun,{x:b.sun.x,y:b.sun.y,z:b.sun.z});Object.assign(GU.fogB,{x:b.fogB.r,y:b.fogB.g,z:b.fogB.b});GU.env.y=b.heat;GU.env.z=b.frost;GU.env.w=b.dens;Object.assign(GU.rune,{x:b.rune.x,y:b.rune.y,z:b.rune.z});
- grassU.value=clamp(1-b.heat*1.1-b.frost*.75);const o=post.out.uniforms;o.expo.value=b.expo;o.gain.value.setRGB(b.gain.x,b.gain.y,b.gain.z);o.lift.value.setRGB(b.lift.x,b.lift.y,b.lift.z);FX.m.uniforms.amb.value.copy(b.h0).multiplyScalar(.5).add(b.sunC.clone().multiplyScalar(.25))}
-function goBiome(i,now){i=i%3;if(i===curBiome&&!now)return;curBiome=i;if(now){biomeT=1;applyBiome(BL[i]);scene.environment=envs[i]}else{biomeFrom=biome;biomeT=0}}
+ grassU.value=clamp(1-b.heat*1.1-b.frost*.75);const o=post.out.uniforms;o.expo.value=b.expo;o.key.value=b.key;o.gain.value.setRGB(b.gain.x,b.gain.y,b.gain.z);o.lift.value.setRGB(b.lift.x,b.lift.y,b.lift.z);FX.m.uniforms.amb.value.copy(b.h0).multiplyScalar(.5).add(b.sunC.clone().multiplyScalar(.25))}
+function goBiome(i,now){i=i%3;if(i===curBiome&&!now)return;curBiome=i;if(now){biomeT=1;applyBiome(BL[i]);scene.environment=envs[i];post.snap=true}else{biomeFrom=biome;biomeT=0}}
 /* ---- Aides de géométrie ---- */
 function merge(list){let n=0,m=0;list.forEach(g=>{n+=g.attributes.position.count;m+=g.index?g.index.count:g.attributes.position.count});const P=new Float32Array(n*3),N=new Float32Array(n*3),I=new Uint32Array(m);let o=0,q=0;for(const g of list){P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);if(g.index)for(let i=0;i<g.index.count;i++)I[q++]=g.index.array[i]+o;else for(let i=0;i<g.attributes.position.count;i++)I[q++]=o+i;o+=g.attributes.position.count}
  const r=new THREE.BufferGeometry();r.setAttribute("position",new THREE.BufferAttribute(P,3));r.setAttribute("normal",new THREE.BufferAttribute(N,3));r.setIndex(new THREE.BufferAttribute(I,1));return r}
@@ -50,11 +50,22 @@ function glow(col,s,par,x=0,y=0,z=0,k=1){const o=new THREE.Sprite(new THREE.Spri
 const lightMat=(c,k=2,o={})=>new THREE.MeshBasicMaterial({color:lin(c).multiplyScalar(k),fog:false,...o});
 const runeMats=[];function runeMat(k){const m=new THREE.MeshBasicMaterial({fog:false});m.userData.k=k;runeMats.push(m);return m}
 
-function buildWorld(){
+// le soleil suit le regard : carte fine près du joueur, carte large pour toute l'arène
+const SH={m:new THREE.Matrix4(),x:V(),y:V(),z:V(),c:V(),f:V(),o:V(),n:0};
+function sunPlace(all){const s=biome.sun,w=QUAL.shW,tx=w/QUAL.shN;SH.m.lookAt(s,SH.o,cam.up).extractBasis(SH.x,SH.y,SH.z);Object.assign(GU.shR,{x:SH.x.x,y:SH.x.y,z:SH.x.z});Object.assign(GU.shU,{x:SH.y.x,y:SH.y.y,z:SH.y.z});
+ cam.getWorldDirection(SH.f);SH.f.y=0;SH.f.normalize();SH.c.copy(cam.position).addScaledVector(SH.f,w*.3);SH.c.y=1;const a=Math.round(SH.c.dot(SH.x)/tx)*tx,b=Math.round(SH.c.dot(SH.y)/tx)*tx,d=SH.c.dot(SH.z);
+ sun.target.position.set(0,0,0).addScaledVector(SH.x,a).addScaledVector(SH.y,b).addScaledVector(SH.z,d);sun.position.copy(sun.target.position).addScaledVector(s,115);sunF.position.copy(s).multiplyScalar(115);if(all||SH.n++%QUAL.shE===0||biomeT<1)sunF.shadow.needsUpdate=true}
+// reflets : on photographie l'arène depuis son centre, pour chaque monde, au lieu de ne refléter que le ciel
+function bakeEnvs(){const T_=new THREE.WebGLCubeRenderTarget(QUAL.env,{type:THREE.HalfFloatType,format:THREE.RGBAFormat}),cc=new THREE.CubeCamera(.1,1500,T_),pg=new THREE.PMREMGenerator(R),s=new THREE.Scene(),sky=envs;cc.position.set(0,3.2,0);scene.add(cc);
+ const m=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{c:{value:T_.texture}},vertexShader:"varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",fragmentShader:"uniform samplerCube c;varying vec3 d;void main(){gl_FragColor=vec4(min(textureCube(c,d).rgb,vec3(24.)),1.);\n#include <encodings_fragment>\n}"});s.add(new THREE.Mesh(new THREE.SphereGeometry(10,48,32),m));cam.position.set(0,2,0);
+ envs=BL.map((b,i)=>{applyBiome(b);scene.environment=sky[i];sunPlace(true);const r=b.rune;for(const q of runeMats){const k=q.userData.k;q.userData.em?q.emissive.setRGB(r.x*k,r.y*k,r.z*k):q.color.setRGB(r.x*k,r.y*k,r.z*k)}cc.update(R,scene);return pg.fromScene(s,0).texture});R.setRenderTarget(null);scene.remove(cc);T_.dispose();pg.dispose()}
+
+function buildWorld(){shadowChunk(QUAL);
  R=new THREE.WebGLRenderer({antialias:false,powerPreference:"high-performance"});R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.NoToneMapping;$("game").prepend(R.domElement);
  bakeAll(R,QUAL.tex);scene=new THREE.Scene();scene.fog=new THREE.Fog(0);cam=new THREE.PerspectiveCamera(75,1,.06,1800);cam.rotation.order="YXZ";scene.add(cam);
  post=new Post(R,{msaa:QUAL.msaa,ao:QUAL.ao,rays:QUAL.rays});scene.add(makeParticles(QUAL.parts));
- hemi=new THREE.HemisphereLight(0xffffff,0xffffff,.4);scene.add(hemi);sun=new THREE.DirectionalLight(0xffffff,2);sun.castShadow=true;sun.shadow.mapSize.set(QUAL.sh,QUAL.sh);sun.shadow.bias=-.0006;sun.shadow.normalBias=.045;Object.assign(sun.shadow.camera,{left:-49,right:49,top:49,bottom:-49,near:1,far:230});scene.add(sun,sun.target);
+ hemi=new THREE.HemisphereLight(0xffffff,0xffffff,.4);scene.add(hemi);sun=new THREE.DirectionalLight(0xffffff,2);{const cad=(l,n,w,b,nb)=>{l.castShadow=true;l.shadow.mapSize.set(n,n);l.shadow.bias=b;l.shadow.normalBias=nb;Object.assign(l.shadow.camera,{left:-w/2,right:w/2,top:w/2,bottom:-w/2,near:1,far:230});scene.add(l,l.target)};
+  sunF=new THREE.DirectionalLight(0,0);sunF.shadow.autoUpdate=false;cad(sun,QUAL.shN,QUAL.shW,-.00012,.02);cad(sunF,QUAL.sh,98,-.0003,.045);GU.shW.x=QUAL.shW;GU.shW.y=98}
  flashL=new THREE.PointLight(0xffffff,0,34,1.6);scene.add(flashL);
  const C=()=>({value:new THREE.Color()});skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{top:C(),mid:C(),hor:C(),cloud:C(),cloudD:C(),sunC:C(),sunD:{value:V()},stars:{value:1},aur:{value:0},t:{value:0},low:{value:0}},vertexShader:"varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position*900.,1.);gl_Position=p.xyww;}",fragmentShader:skyFrag});
  skyM=new THREE.Mesh(new THREE.SphereGeometry(1,48,32),skyMat);skyM.frustumCulled=false;skyM.renderOrder=-10;scene.add(skyM);
@@ -116,7 +127,7 @@ function buildWorld(){
   const cm=new THREE.MeshStandardMaterial({roughness:.08,metalness:.1,flatShading:true});cm.userData.k=.35;cm.userData.em=1;runeMats.push(cm);const L=[];for(let i=0;i<26;i++){const a=(i+.5)/26*TAU+between(-.08,.08),d=between(ARENA-3.2,ARENA-1);L.push([Math.cos(a)*d,0,Math.sin(a)*d,rand()*6,0,0,between(.6,1.3)])}for(const p of PLAT)L.push([p.x*1.27,0,p.z*1.27,rand()*6,0,0,1.5]);inst(cr,cm,L)}
  // braseros
  {const g=merge([lathe([[.55,0],[.5,.12],[.2,.25],[.13,1.0],[.3,1.25],[.6,1.5],[.66,1.62],[.58,1.6],[.3,1.42],[0,1.38]],28),...[0,1,2].map(i=>T(rbox(.07,.55,.07,.02),Math.sin(i*2.094)*.52,1.75,Math.cos(i*2.094)*.52,0,i*2.094))]);const L=[];for(let i=0;i<8;i++){const a=i/8*TAU,d=i%2?33.5:20.5;L.push([Math.cos(a)*d,0,Math.sin(a)*d]);pillars.push({x:Math.cos(a)*d,z:Math.sin(a)*d,r:.65,h:1.8});const gl=glow(0xff7a28,3.6,scene,Math.cos(a)*d,2.0,Math.sin(a)*d,.7);let l=null;if(i%2===0&&QUAL.lights){l=new THREE.PointLight(lin(0xff8438),3,17,1.7);l.position.set(Math.cos(a)*d,2.5,Math.sin(a)*d);scene.add(l)}torches.push({x:Math.cos(a)*d,z:Math.sin(a)*d,l,gl,a:0,ph:rand()*9})}inst(g,brass,L)}
- applyBiome(BL[0]);scene.environment=envs[0]}
+ bakeEnvs();applyBiome(BL[0]);scene.environment=envs[0]}
 function groundY(x,z,y=99){for(const p of PLAT)if(y>p.h-.55&&Math.hypot(x-p.x,z-p.z)<p.r)return p.h;return 0}
 function collide(p,r,y=0){const d=Math.hypot(p.x,p.z),L=ARENA-.9-r;if(d>L){p.x*=L/d;p.z*=L/d}for(const c of pillars){if(y>c.h-.1)continue;const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz),m=c.r+r;if(d<m&&d>0){p.x=c.x+dx/d*m;p.z=c.z+dz/d*m}}
  for(const c of PLAT){if(y>c.h-.55)continue;const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz),m=c.r+.25+r;if(d<m&&d>0){p.x=c.x+dx/d*m;p.z=c.z+dz/d*m}}}
@@ -128,4 +139,4 @@ function worldTick(t,dt,fx,focus){GU.env.x=t;grassU.t.value=t;skyMat.uniforms.t.
  for(const o of torches){const f=.85+Math.sin(t*11+o.ph)*.1+Math.sin(t*17.3+o.ph*2)*.08;if(o.l)o.l.intensity=2.6*f;o.gl.scale.setScalar(3.4*f);o.a-=dt;if(o.a<=0){o.a=.05;const s=hz(-.18,.18),q=hz(-.18,.18);FX.emit(o.x+s,1.6,o.z+q,-s*.5,hz(1.1,2),-q*.5,hz(.45,.85),2.2,.7,.12,2,hz(.3,.5),.1,0,0);if(Math.random()<.2)FX.emit(o.x+s,2,o.z+q,hz(-.6,.6),hz(1.5,3),hz(-.6,.6),hz(.7,1.5),3,1,.2,0,.03,0,-.4,.6)}}
  // poussière, braises ou neige autour du regard
  worldTick.a=(worldTick.a||0)+dt*(26+biome.heat*50+biome.frost*70);while(worldTick.a>1){worldTick.a--;const x=focus.x+hz(-16,16),z=focus.z+hz(-16,16),q=Math.random();if(q<biome.heat*.8)FX.emit(x,hz(0,5),z,hz(-.5,.5),hz(.5,1.8),hz(-.5,.5),hz(1.5,3.5),2.6,.6,.08,0,hz(.015,.04),0,-.1,.1);else if(q<biome.frost)FX.emit(x,hz(3,9),z,hz(-1.2,-.4),hz(-1.5,-.8),hz(-.4,.4),hz(3,6),.8,.9,1.1,1,hz(.035,.08),0,0,0);else FX.emit(x,hz(.3,6),z,hz(-.3,.3),hz(0,.3),hz(-.3,.3),hz(3,6),1.1,.8,.4,1,hz(.03,.07),0,0,0)}
- sun.target.position.set(0,0,0);sun.position.copy(biome.sun).multiplyScalar(115)}
+ sunPlace()}
